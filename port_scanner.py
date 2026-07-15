@@ -1,8 +1,9 @@
 import socket
+from tqdm import tqdm
 from common_ports import ports_and_services
 
 
-def get_open_ports(target, port_range, verbose=False):
+def get_open_ports(target, port_range, verbose=False, show_progress=False):
     open_ports = []
 
     try:
@@ -12,16 +13,23 @@ def get_open_ports(target, port_range, verbose=False):
             return "Error: Invalid IP address"
         return "Error: Invalid hostname"
 
-    for port in range(port_range[0], port_range[1] + 1):
+    start_port, end_port = port_range
+
+    for i in tqdm(range(start_port, end_port + 1), desc="Scanning ports", unit="port", disable=not show_progress):
+        
+            
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.settimeout(1)
 
-        result = sock.connect_ex((ip_address, port))
+        result = sock.connect_ex((ip_address, i))
 
         if result == 0:
-            open_ports.append(port)
+            open_ports.append(i)
 
         sock.close()
+
+    if show_progress:
+        print()
 
     if verbose:
         try:
